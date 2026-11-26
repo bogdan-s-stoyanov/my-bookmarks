@@ -20,6 +20,9 @@ namespace MyBookmarks.Data.Models
         public SupportTicketStatus Status { get; set; }
             = SupportTicketStatus.New;
 
+        [Required]
+        [MaxLength(SupportTicketValidationConstants.DescriptionMaxLength)]
+        public string Description { get; set; } = null!;
 
         public DateTime CreatedOn { get; set; }
 
