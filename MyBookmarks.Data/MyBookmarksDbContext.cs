@@ -23,6 +23,7 @@ namespace MyBookmarks.Data
             builder.ApplyConfiguration(new CategoryConfiguration());
             builder.ApplyConfiguration(new BookmarkConfiguration());
             builder.ApplyConfiguration(new CollectionConfiguration());
+            builder.ApplyConfiguration(new SupportTicketConfiguration());
         }
 
         public DbSet<Bookmark> Bookmarks { get; set; }
