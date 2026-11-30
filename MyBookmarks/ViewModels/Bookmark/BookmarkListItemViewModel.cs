@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using MyBookmarks.Common.EntityValidation;
+using MyBookmarks.Common.Constants.Validation;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 

@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using MyBookmarks.Common;
+using MyBookmarks.Common.Constants;
 using MyBookmarks.Services.Contracts;
 using MyBookmarks.Services.DTOs.Bookmark;
 using MyBookmarks.Services.DTOs.Collection;

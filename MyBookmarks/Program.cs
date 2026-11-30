@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using MyBookmarks.Common;
+using MyBookmarks.Common.Constants.Validation;
 using MyBookmarks.Data;
 using MyBookmarks.Data.Repositories;
 using MyBookmarks.Data.Repositories.Contracts;

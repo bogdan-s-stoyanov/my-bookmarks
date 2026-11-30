@@ -1,4 +1,4 @@
-namespace MyBookmarks.Common
+namespace MyBookmarks.Common.Constants
 {
     public static class RoleConstants
     {

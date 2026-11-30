@@ -18,7 +18,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
-using MyBookmarks.Common;
+using MyBookmarks.Common.Constants;
+using MyBookmarks.Common.Constants.Validation;
 
 namespace MyBookmarks.Areas.Identity.Pages.Account
 {

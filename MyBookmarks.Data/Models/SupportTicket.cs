@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using MyBookmarks.Common.EntityValidation;
+using MyBookmarks.Common.Constants.Validation;
 using MyBookmarks.Common.Enums;
 using System;
 using System.Collections.Generic;

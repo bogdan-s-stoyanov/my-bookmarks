@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
-using MyBookmarks.Common;
+using MyBookmarks.Common.Constants;
 using MyBookmarks.Data.Models;
 using MyBookmarks.Data.Repositories.Contracts;
 using MyBookmarks.Services.Contracts;

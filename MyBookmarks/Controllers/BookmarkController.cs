@@ -1,6 +1,6 @@
 using Humanizer;
 using Microsoft.AspNetCore.Mvc;
-using MyBookmarks.Common;
+using MyBookmarks.Common.Constants;
 using MyBookmarks.Common.Enums;
 using MyBookmarks.Data.Models;
 using MyBookmarks.Services.Contracts;

@@ -1,4 +1,4 @@
-namespace MyBookmarks.Common
+namespace MyBookmarks.Common.Constants
 {
     /// <summary>
     /// Defines the number of items requested per page for the application's lists.

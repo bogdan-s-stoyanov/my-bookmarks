@@ -1,4 +1,4 @@
-using MyBookmarks.Common.EntityValidation;
+using MyBookmarks.Common.Constants.Validation;
 using MyBookmarks.ViewModels.Category;
 using System.ComponentModel.DataAnnotations;
 

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using MyBookmarks.Common;
+using MyBookmarks.Common.Constants;
 
 namespace MyBookmarks.Data.Seeding
 {

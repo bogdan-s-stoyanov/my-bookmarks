@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace MyBookmarks.Common.EntityValidation
+namespace MyBookmarks.Common.Constants.Validation
 {
     public static class SupportTicketValidationConstants
     {
