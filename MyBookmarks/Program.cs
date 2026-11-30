@@ -10,8 +10,6 @@ using MyBookmarks.Data.Seeding;
 using MyBookmarks.Services;
 using MyBookmarks.Services.Contracts;
 
-
-
 namespace MyBookmarks
 {
     /// <summary>
@@ -23,7 +21,7 @@ namespace MyBookmarks
         /// Starts the application and seeds demo data in Development.
         /// </summary>
         /// <remarks>
-        /// Apply database migrations before starting with demo seeding enabled.
+        /// Apply database migrations before startup.
         /// </remarks>
         public static async Task Main(string[] args)
         {
@@ -45,7 +43,9 @@ namespace MyBookmarks
                 options.Password.RequireDigit = true;
                 options.Password.RequireNonAlphanumeric = false;
             })
+            .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<MyBookmarksDbContext>();
+
             builder.Services.AddAuthorization(options =>
             {
                 options.FallbackPolicy = new AuthorizationPolicyBuilder()
@@ -67,17 +67,26 @@ namespace MyBookmarks
 
             WebApplication app = builder.Build();
 
-            if (app.Environment.IsDevelopment())
+            using (IServiceScope scope = app.Services.CreateScope())
             {
-                using IServiceScope scope = app.Services.CreateScope();
+                RoleManager<IdentityRole> roleManager = scope.ServiceProvider
+                    .GetRequiredService<RoleManager<IdentityRole>>();
 
-                MyBookmarksDbContext dbContext = scope.ServiceProvider
-                    .GetRequiredService<MyBookmarksDbContext>();
+                await RoleSeeder.SeedAsync(roleManager);
 
                 UserManager<IdentityUser> userManager = scope.ServiceProvider
                     .GetRequiredService<UserManager<IdentityUser>>();
 
-                await DemoDataSeeder.SeedAsync(dbContext, userManager);
+                if (app.Environment.IsDevelopment())
+                {
+                    MyBookmarksDbContext dbContext = scope.ServiceProvider
+                        .GetRequiredService<MyBookmarksDbContext>();
+
+                    await DemoDataSeeder.SeedAsync(dbContext, userManager);
+                    await AdminSeeder.SeedAsync(userManager);
+                }
+
+                await RoleSeeder.SeedUserRolesAsync(userManager);
             }
 
             if (app.Environment.IsDevelopment())
