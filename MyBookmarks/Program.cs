@@ -64,6 +64,8 @@ namespace MyBookmarks
             builder.Services.AddScoped<IBookmarkService, BookmarkService>();
             builder.Services.AddScoped<ICollectionRepository, CollectionRepository>();
             builder.Services.AddScoped<ICollectionService, CollectionService>();
+            builder.Services.AddScoped<ISupportTicketRepository, SupportTicketRepository>();
+            builder.Services.AddScoped<ISupportTicketService, SupportTicketService>();
 
             WebApplication app = builder.Build();
 
