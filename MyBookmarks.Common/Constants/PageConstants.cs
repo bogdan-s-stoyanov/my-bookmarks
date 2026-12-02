@@ -9,5 +9,7 @@ namespace MyBookmarks.Common.Constants
         public const int BookmarksPageSize = 12;
 
         public const int CollectionsPageSize = 12;
+
+        public const int SupportTicketsPageSize = 10;
     }
 }

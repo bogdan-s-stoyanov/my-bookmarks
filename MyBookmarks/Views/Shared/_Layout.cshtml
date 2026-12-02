@@ -42,6 +42,11 @@
                             <a class="nav-link" asp-area="" asp-controller="Bookmark" asp-action="Index"> Bookmarks </a>
                             <a class="nav-link" asp-area="" asp-controller="Category" asp-action="Index"> Categories </a>
                             <a class="nav-link" asp-area="" asp-controller="Collection" asp-action="Index"> Collections </a>
+
+                            <div class="sb-sidenav-menu-heading">Help &amp; Support</div>
+                            <a class="nav-link" asp-area="" asp-controller="SupportTicket" asp-action="Index">
+                                My support requests
+                            </a>
                         </div>
                     </div>
                     @if (User.Identity?.IsAuthenticated == true)
