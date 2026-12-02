@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MyBookmarks.Common.Enums;
 using MyBookmarks.Data.Models;
 using MyBookmarks.Data.Repositories.Contracts;
 
@@ -46,6 +47,48 @@ namespace MyBookmarks.Data.Repositories
             return await dbContext.SupportTickets
                 .AsNoTracking()
                 .FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId);
+        }
+
+        /// <inheritdoc />
+        public async Task<List<SupportTicket>> GetAllAsync(int take, int skip, SupportTicketStatus? status = null)
+        {
+            IQueryable<SupportTicket> query = dbContext.SupportTickets
+                .AsNoTracking();
+
+            if (status.HasValue)
+            {
+                query = query.Where(t => t.Status == status.Value);
+            }
+
+            return await query
+                .Include(t => t.User)
+                .OrderByDescending(t => t.CreatedOn)
+                .ThenByDescending(t => t.Id)
+                .Skip(skip)
+                .Take(take)
+                .ToListAsync();
+        }
+
+        /// <inheritdoc />
+        public async Task<int> CountAllAsync(SupportTicketStatus? status = null)
+        {
+            IQueryable<SupportTicket> query = dbContext.SupportTickets;
+
+            if (status.HasValue)
+            {
+                query = query.Where(t => t.Status == status.Value);
+            }
+
+            return await query.CountAsync();
+        }
+
+        /// <inheritdoc />
+        public async Task<SupportTicket?> GetByIdForAdminAsync(int id)
+        {
+            return await dbContext.SupportTickets
+                .AsNoTracking()
+                .Include(t => t.User)
+                .FirstOrDefaultAsync(t => t.Id == id);
         }
     }
 }

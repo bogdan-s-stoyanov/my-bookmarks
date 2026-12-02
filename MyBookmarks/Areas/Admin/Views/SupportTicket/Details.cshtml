@@ -1,0 +1,60 @@
+@using MyBookmarks.Common.Enums
+@model MyBookmarks.ViewModels.SupportTicket.AdminSupportTicketDetailsViewModel
+
+@{
+    ViewData["Title"] = "Support ticket details";
+    string statusText = Model.Status == SupportTicketStatus.InProgress
+        ? "In progress"
+        : Model.Status.ToString();
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <h1 class="h2 mb-4">@ViewData["Title"]</h1>
+
+        <article class="card shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h2 class="h4 text-break mb-3">@Model.Title</h2>
+
+                <dl class="row mb-3">
+                    <dt class="col-sm-3">Ticket ID</dt>
+                    <dd class="col-sm-9">@Model.Id</dd>
+
+                    <dt class="col-sm-3">From</dt>
+                    <dd class="col-sm-9 text-break">@(Model.UserEmail ?? "Not provided")</dd>
+
+                    <dt class="col-sm-3">Status</dt>
+                    <dd class="col-sm-9">@statusText</dd>
+
+                    <dt class="col-sm-3">Submitted (UTC)</dt>
+                    <dd class="col-sm-9">@Model.CreatedOn.ToString("dd MMM yyyy, HH:mm")</dd>
+                </dl>
+
+                <h3 class="h6">Description</h3>
+                <p class="text-break mb-0" style="white-space: pre-wrap;">@Model.Description</p>
+            </div>
+        </article>
+
+        <section class="card shadow-sm mb-4" aria-labelledby="support-response-heading">
+            <div class="card-body p-4">
+                <h2 id="support-response-heading" class="h5 mb-3">Support response</h2>
+
+                @if (string.IsNullOrWhiteSpace(Model.AdminResponse))
+                {
+                    <p class="text-muted mb-0">There is no response yet.</p>
+                }
+                else
+                {
+                    <p class="text-break mb-0" style="white-space: pre-wrap;">@Model.AdminResponse</p>
+                }
+            </div>
+        </section>
+
+        <a asp-area="@AreaConstants.Admin"
+           asp-controller="SupportTicket"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            Back to support tickets
+        </a>
+    </div>
+</div>

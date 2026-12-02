@@ -1,3 +1,4 @@
+using MyBookmarks.Common.Enums;
 using MyBookmarks.Services.DTOs.Pagination;
 using MyBookmarks.Services.DTOs.SupportTicket;
 
@@ -23,5 +24,20 @@ namespace MyBookmarks.Services.Contracts
         /// </summary>
         /// <returns>The ticket details, or null if the ticket is missing or belongs to another user.</returns>
         Task<SupportTicketDetailsDto?> GetDetailsAsync(string userId, int id);
+
+        /// <summary>
+        /// Returns a page of tickets across all users for administrative review, newest first.
+        /// </summary>
+        /// <param name="pageNumber">The requested page, starting at 1; adjusted to the available range.</param>
+        /// <param name="status">The status to filter by, or null to include all statuses.</param>
+        /// <remarks>The caller must enforce administrator authorization.</remarks>
+        Task<PagedResultDto<AdminSupportTicketListItemDto>> GetAllTicketsAsync(int pageNumber, SupportTicketStatus? status = null);
+
+        /// <summary>
+        /// Returns ticket details, including the owner's email, for administrative review.
+        /// </summary>
+        /// <returns>The ticket details, or null if the ticket does not exist.</returns>
+        /// <remarks>The caller must enforce administrator authorization.</remarks>
+        Task<AdminSupportTicketDetailsDto?> GetDetailsForAdminAsync(int id);
     }
 }

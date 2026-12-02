@@ -1,3 +1,4 @@
+using MyBookmarks.Common.Enums;
 using MyBookmarks.Data.Models;
 
 namespace MyBookmarks.Data.Repositories.Contracts
@@ -24,5 +25,24 @@ namespace MyBookmarks.Data.Repositories.Contracts
         /// </summary>
         /// <returns>The ticket, or null if it is missing or belongs to another user.</returns>
         Task<SupportTicket?> GetByIdAsync(string userId, int id);
+
+        /// <summary>
+        /// Returns a page of tickets across all users, including their owners, newest first.
+        /// </summary>
+        /// <param name="status">The status to filter by, or null to include all statuses.</param>
+        Task<List<SupportTicket>> GetAllAsync(int take, int skip, SupportTicketStatus? status = null);
+
+        /// <summary>
+        /// Counts tickets across all users matching the status filter, before pagination.
+        /// </summary>
+        /// <param name="status">The status to filter by, or null to include all statuses.</param>
+        Task<int> CountAllAsync(SupportTicketStatus? status = null);
+
+        /// <summary>
+        /// Retrieves a ticket by ID with its owner for administrative processing.
+        /// </summary>
+        /// <returns>The ticket, or null if it does not exist.</returns>
+        /// <remarks>The caller must enforce administrator authorization; ownership is not checked.</remarks>
+        Task<SupportTicket?> GetByIdForAdminAsync(int id);
     }
 }
