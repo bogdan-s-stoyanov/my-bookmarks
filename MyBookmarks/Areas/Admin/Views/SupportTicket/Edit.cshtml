@@ -6,10 +6,16 @@
 }
 
 <div class="row justify-content-center">
-    <div class="col-12 col-md-8 col-lg-6">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+    <div class="col-12 app-form-container">
+        <div class="card app-form">
+            <div class="card-body">
+                <partial name="_PageHeading" model="@(new MyBookmarks.ViewModels.Shared.PageHeadingViewModel
+                {
+                    Title = ViewData["Title"]?.ToString() ?? string.Empty,
+                    Description = "Update the status and response visible to the requester.",
+                    Icon = "edit",
+                    IsCompact = true
+                })" />
 
                 <p class="text-muted mb-4">
                     Update the status and response for ticket #@Model.Id.

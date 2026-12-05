@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MyBookmarks.Common.Constants;
 using MyBookmarks.ViewModels;
 using System.Diagnostics;
 
@@ -13,6 +14,11 @@ namespace MyBookmarks.Controllers
     {
         public IActionResult Index()
         {
+            if (User.Identity?.IsAuthenticated == true && User.IsInRole(RoleConstants.Administrator))
+            {
+                return RedirectToAction(nameof(Index), "Home", new { area = AreaConstants.Admin });
+            }
+
             return View();
         }
 

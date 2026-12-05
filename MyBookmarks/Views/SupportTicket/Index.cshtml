@@ -5,6 +5,15 @@
     ViewData["Title"] = "My support requests";
 }
 
+@section PageHeading {
+    <partial name="_PageHeading" model="@(new MyBookmarks.ViewModels.Shared.PageHeadingViewModel
+    {
+        Title = ViewData["Title"]?.ToString() ?? string.Empty,
+        Description = "Track your messages and the responses from support.",
+        Icon = "support"
+    })" />
+}
+
 @section PageActions {
     <a asp-area="" asp-controller="SupportTicket" asp-action="Create" class="btn btn-primary">
         Contact support

@@ -5,10 +5,16 @@
 }
 
 <div class="row justify-content-center">
-    <div class="col-12 col-md-8 col-lg-6">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h3 mb-4">@ViewData["Title"]</h1>
+    <div class="col-12 app-form-container">
+        <div class="card app-form">
+            <div class="card-body">
+                <partial name="_PageHeading" model="@(new MyBookmarks.ViewModels.Shared.PageHeadingViewModel
+                {
+                    Title = ViewData["Title"]?.ToString() ?? string.Empty,
+                    Description = "Publish a helpful question and answer for your users.",
+                    Icon = "add",
+                    IsCompact = true
+                })" />
 
                 <form asp-area="@AreaConstants.Admin"
                       asp-controller="Faq"

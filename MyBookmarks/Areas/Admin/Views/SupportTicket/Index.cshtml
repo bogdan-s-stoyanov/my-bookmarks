@@ -5,7 +5,14 @@
     ViewData["Title"] = "Support tickets";
 }
 
-<h1 class="h2 mb-4">@ViewData["Title"]</h1>
+@section PageHeading {
+    <partial name="_PageHeading" model="@(new MyBookmarks.ViewModels.Shared.PageHeadingViewModel
+    {
+        Title = ViewData["Title"]?.ToString() ?? string.Empty,
+        Description = "Review user messages, update their status and provide support.",
+        Icon = "support"
+    })" />
+}
 
 <form asp-area="@AreaConstants.Admin" asp-controller="SupportTicket" asp-action="Index" method="get" class="mb-4">
     <div class="row g-3 align-items-end">

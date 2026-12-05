@@ -2,8 +2,55 @@
     ViewData["Title"] = "Administration";
 }
 
-<h1 class="h2 mb-3">Administration</h1>
+<div class="container home-page admin-home">
+    <section class="text-center mb-5" aria-labelledby="admin-home-title">
+        <h1 id="admin-home-title" class="display-4 fw-bold mb-3">Administration</h1>
+        <p class="lead text-muted home-description mb-0">
+            Help your users and keep MyBookmarks useful.
+        </p>
+    </section>
 
-<p class="text-muted">
-    Manage support tickets and frequently asked questions.
-</p>
+    <section aria-label="Administration tools">
+        <div class="row g-4 text-center">
+            <div class="col-12 col-md-6">
+                <article class="home-feature h-100 p-4 d-flex flex-column align-items-center">
+                    <span class="page-heading-icon mb-3" aria-hidden="true">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                            <path d="M4 13v-1a8 8 0 0 1 16 0v1M4 12H3v7h4v-7H4Zm16 0h1v7h-4v-7h3ZM20 19v1a2 2 0 0 1-2 2h-4" />
+                        </svg>
+                    </span>
+                    <h2 class="h5 mb-3">Support tickets</h2>
+                    <p class="text-muted mb-4">
+                        Review user messages, respond to questions and update the status of support tickets.
+                    </p>
+                    <a asp-area="@AreaConstants.Admin"
+                       asp-controller="SupportTicket"
+                       asp-action="Index"
+                       class="btn btn-primary mt-auto">
+                        View support tickets
+                    </a>
+                </article>
+            </div>
+            <div class="col-12 col-md-6">
+                <article class="home-feature h-100 p-4 d-flex flex-column align-items-center">
+                    <span class="page-heading-icon mb-3" aria-hidden="true">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.2.8-1.7 1.2-1.7 2.7M12 17h.01" />
+                        </svg>
+                    </span>
+                    <h2 class="h5 mb-3">Frequently asked questions</h2>
+                    <p class="text-muted mb-4">
+                        Create and maintain clear answers to the questions your users ask most often.
+                    </p>
+                    <a asp-area="@AreaConstants.Admin"
+                       asp-controller="Faq"
+                       asp-action="Index"
+                       class="btn btn-primary mt-auto">
+                        Manage FAQ
+                    </a>
+                </article>
+            </div>
+        </div>
+    </section>
+</div>

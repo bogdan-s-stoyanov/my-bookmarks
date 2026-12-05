@@ -4,45 +4,49 @@
     ViewData["Title"] = "Frequently asked questions";
 }
 
-<div class="row justify-content-center">
-    <div class="col-12 col-lg-8">
-        <h1 class="h2 mb-3">@ViewData["Title"]</h1>
-        <p class="text-muted mb-4">Find answers to common questions about MyBookmarks.</p>
+@section PageHeading {
+    <partial name="_PageHeading" model="@(new MyBookmarks.ViewModels.Shared.PageHeadingViewModel
+    {
+        Title = ViewData["Title"]?.ToString() ?? string.Empty,
+        Description = "Find answers to common questions about MyBookmarks.",
+        Icon = "help"
+    })" />
+}
 
-        @if (Model.Count == 0)
-        {
-            <div class="alert alert-info">
-                No frequently asked questions have been added yet.
-            </div>
-        }
-        else
-        {
-            <div class="accordion" id="faq-accordion">
-                @foreach (var entry in Model)
-                {
-                    string headingId = $"faq-heading-{entry.Id}";
-                    string answerId = $"faq-answer-{entry.Id}";
+<div class="faq-content">
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            No frequently asked questions have been added yet.
+        </div>
+    }
+    else
+    {
+        <div class="accordion" id="faq-accordion">
+            @foreach (var entry in Model)
+            {
+                string headingId = $"faq-heading-{entry.Id}";
+                string answerId = $"faq-answer-{entry.Id}";
 
-                    <div class="accordion-item">
-                        <h2 class="accordion-header" id="@headingId">
-                            <button class="accordion-button collapsed text-break"
-                                    type="button"
-                                    data-bs-toggle="collapse"
-                                    data-bs-target="#@answerId"
-                                    aria-expanded="false"
-                                    aria-controls="@answerId">
-                                @entry.Question
-                            </button>
-                        </h2>
-                        <div id="@answerId"
-                             class="accordion-collapse collapse"
-                             aria-labelledby="@headingId"
-                             data-bs-parent="#faq-accordion">
-                            <div class="accordion-body text-break" style="white-space: pre-wrap;">@entry.Answer</div>
-                        </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="@headingId">
+                        <button class="accordion-button collapsed text-break"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#@answerId"
+                                aria-expanded="false"
+                                aria-controls="@answerId">
+                            @entry.Question
+                        </button>
+                    </h2>
+                    <div id="@answerId"
+                         class="accordion-collapse collapse"
+                         aria-labelledby="@headingId"
+                         data-bs-parent="#faq-accordion">
+                        <div class="accordion-body text-break" style="white-space: pre-wrap;">@entry.Answer</div>
                     </div>
-                }
-            </div>
-        }
-    </div>
+                </div>
+            }
+        </div>
+    }
 </div>

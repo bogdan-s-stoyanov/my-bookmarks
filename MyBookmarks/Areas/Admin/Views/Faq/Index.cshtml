@@ -4,6 +4,15 @@
     ViewData["Title"] = "Manage FAQ";
 }
 
+@section PageHeading {
+    <partial name="_PageHeading" model="@(new MyBookmarks.ViewModels.Shared.PageHeadingViewModel
+    {
+        Title = ViewData["Title"]?.ToString() ?? string.Empty,
+        Description = "Maintain helpful answers to common questions.",
+        Icon = "help"
+    })" />
+}
+
 @section PageActions {
     <a asp-area="@AreaConstants.Admin"
        asp-controller="Faq"
@@ -27,26 +36,28 @@ else
         @foreach (var entry in Model)
         {
             <div class="col-12">
-                <article class="card shadow-sm">
-                    <div class="card-body">
-                        <h2 class="h5 text-break mb-3">@entry.Question</h2>
-                        <p class="text-break mb-0" style="white-space: pre-wrap;">@entry.Answer</p>
-                        <div class="d-flex flex-wrap gap-2 mt-3">
+                <article class="card faq-card">
+                    <div class="card-body p-4">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-3">
+                            <h2 class="h5 text-break mb-0">@entry.Question</h2>
+                            <div class="d-flex flex-shrink-0 align-items-center gap-2">
                             <a asp-area="@AreaConstants.Admin"
                                asp-controller="Faq"
                                asp-action="Edit"
                                asp-route-id="@entry.Id"
-                               class="btn btn-sm btn-outline-primary">
+                               class="btn btn-outline-secondary btn-sm">
                                 Edit
                             </a>
                             <a asp-area="@AreaConstants.Admin"
                                asp-controller="Faq"
                                asp-action="Delete"
                                asp-route-id="@entry.Id"
-                               class="btn btn-sm btn-outline-danger">
+                               class="btn btn-outline-danger btn-sm">
                                 Delete
                             </a>
+                            </div>
                         </div>
+                        <p class="faq-answer text-break mb-0">@entry.Answer</p>
                     </div>
                 </article>
             </div>
