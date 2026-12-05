@@ -56,5 +56,61 @@ namespace MyBookmarks.Areas.Admin.Controllers
             TempData["SuccessMessage"] = "The FAQ entry has been created.";
             return RedirectToAction(nameof(Index));
         }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            if (!ModelState.IsValid || id <= 0)
+            {
+                return BadRequest("Invalid FAQ entry id.");
+            }
+
+            FaqEditDto? entry = await faqService.GetForEditAsync(id);
+
+            if (entry == null)
+            {
+                return NotFound();
+            }
+
+            FaqEditViewModel model = new()
+            {
+                Id = entry.Id,
+                Question = entry.Question,
+                Answer = entry.Answer
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit([FromRoute] int id, FaqEditViewModel model)
+        {
+            if (id <= 0 || id != model.Id)
+            {
+                return BadRequest("Invalid FAQ entry id.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            FaqEditDto dto = new()
+            {
+                Id = model.Id,
+                Question = model.Question,
+                Answer = model.Answer
+            };
+
+            bool updated = await faqService.EditAsync(dto);
+
+            if (!updated)
+            {
+                return NotFound();
+            }
+
+            TempData["SuccessMessage"] = "The FAQ entry has been updated.";
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

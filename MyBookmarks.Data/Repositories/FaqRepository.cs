@@ -28,5 +28,31 @@ namespace MyBookmarks.Data.Repositories
             dbContext.FaqEntries.Add(entry);
             await dbContext.SaveChangesAsync();
         }
+
+        /// <inheritdoc />
+        public async Task<FaqEntry?> GetByIdAsync(int id)
+        {
+            return await dbContext.FaqEntries
+                .AsNoTracking()
+                .FirstOrDefaultAsync(f => f.Id == id);
+        }
+
+        /// <inheritdoc />
+        public async Task<bool> UpdateAsync(int id, string question, string answer)
+        {
+            FaqEntry? entry = await dbContext.FaqEntries
+                .FirstOrDefaultAsync(f => f.Id == id);
+
+            if (entry == null)
+            {
+                return false;
+            }
+
+            entry.Question = question;
+            entry.Answer = answer;
+
+            await dbContext.SaveChangesAsync();
+            return true;
+        }
     }
 }

@@ -40,5 +40,34 @@ namespace MyBookmarks.Services
 
             await faqRepository.AddAsync(entry);
         }
+
+        /// <inheritdoc />
+        public async Task<FaqEditDto?> GetForEditAsync(int id)
+        {
+            FaqEntry? entry = await faqRepository.GetByIdAsync(id);
+
+            if (entry == null)
+            {
+                return null;
+            }
+
+            return new FaqEditDto
+            {
+                Id = entry.Id,
+                Question = entry.Question,
+                Answer = entry.Answer
+            };
+        }
+
+        /// <inheritdoc />
+        public async Task<bool> EditAsync(FaqEditDto dto)
+        {
+            if (dto.Id <= 0)
+            {
+                return false;
+            }
+
+            return await faqRepository.UpdateAsync(dto.Id, dto.Question.Trim(), dto.Answer.Trim());
+        }
     }
 }

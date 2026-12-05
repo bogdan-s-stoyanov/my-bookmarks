@@ -36,6 +36,13 @@ else
                     <div class="card-body">
                         <h2 class="h5 text-break mb-3">@entry.Question</h2>
                         <p class="text-break mb-0" style="white-space: pre-wrap;">@entry.Answer</p>
+                        <a asp-area="@AreaConstants.Admin"
+                           asp-controller="Faq"
+                           asp-action="Edit"
+                           asp-route-id="@entry.Id"
+                           class="btn btn-sm btn-outline-primary mt-3">
+                            Edit
+                        </a>
                     </div>
                 </article>
             </div>
