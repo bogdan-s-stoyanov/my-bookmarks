@@ -14,12 +14,7 @@
                     Describe a problem or ask a question about MyBookmarks.
                 </p>
 
-                @if (TempData["SuccessMessage"] is string successMessage)
-                {
-                    <div class="alert alert-success" role="status">
-                        @successMessage
-                    </div>
-                }
+                <partial name="_SuccessMessage" />
 
                 <form asp-area="" asp-controller="SupportTicket" asp-action="Create" method="post">
                     <div asp-validation-summary="ModelOnly" class="text-danger"></div>

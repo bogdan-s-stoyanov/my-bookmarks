@@ -6,13 +6,11 @@
     ViewData["Title"] = "My bookmarks";
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-    <h1 class="h2 mb-0">@ViewData["Title"]</h1>
-
-    <a asp-action="Create" class="btn btn-primary">
+@section PageActions {
+    <a asp-area="" asp-controller="Bookmark" asp-action="Create" class="btn btn-primary">
         Add bookmark
     </a>
-</div>
+}
 
 <form asp-action="Index" method="get" class="bookmark-filters mb-4">
     <div class="row g-3 align-items-end">

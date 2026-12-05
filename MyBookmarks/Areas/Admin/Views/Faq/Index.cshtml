@@ -4,21 +4,16 @@
     ViewData["Title"] = "Manage FAQ";
 }
 
-<h1 class="h2 mb-4">@ViewData["Title"]</h1>
-
-@if (TempData["SuccessMessage"] is string successMessage)
-{
-    <div class="alert alert-success" role="status">
-        @successMessage
-    </div>
+@section PageActions {
+    <a asp-area="@AreaConstants.Admin"
+       asp-controller="Faq"
+       asp-action="Create"
+       class="btn btn-primary">
+        Add FAQ entry
+    </a>
 }
 
-<a asp-area="@AreaConstants.Admin"
-   asp-controller="Faq"
-   asp-action="Create"
-   class="btn btn-primary mb-4">
-    Add FAQ entry
-</a>
+<partial name="_SuccessMessage" />
 
 @if (Model.Count == 0)
 {

@@ -4,11 +4,11 @@
     ViewData["Title"] = "My categories";
 }
 
-<h1 class="h2 mb-4">@ViewData["Title"]</h1>
-
-<a asp-action="Create" class="btn btn-primary mb-3">
-    Add category
-</a>
+@section PageActions {
+    <a asp-area="" asp-controller="Category" asp-action="Create" class="btn btn-primary">
+        Add category
+    </a>
+}
 
 @if (Model.Categories.Count == 0)
 {

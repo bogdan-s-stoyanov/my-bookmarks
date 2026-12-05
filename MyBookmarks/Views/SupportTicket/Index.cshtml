@@ -5,20 +5,13 @@
     ViewData["Title"] = "My support requests";
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-    <h1 class="h2 mb-0">@ViewData["Title"]</h1>
-
+@section PageActions {
     <a asp-area="" asp-controller="SupportTicket" asp-action="Create" class="btn btn-primary">
         Contact support
     </a>
-</div>
-
-@if (TempData["SuccessMessage"] is string successMessage)
-{
-    <div class="alert alert-success" role="status">
-        @successMessage
-    </div>
 }
+
+<partial name="_SuccessMessage" />
 
 @if (Model.Tickets.Count == 0)
 {

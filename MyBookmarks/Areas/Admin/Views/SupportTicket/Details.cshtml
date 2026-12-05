@@ -12,12 +12,7 @@
     <div class="col-12 col-lg-8">
         <h1 class="h2 mb-4">@ViewData["Title"]</h1>
 
-        @if (TempData["SuccessMessage"] is string successMessage)
-        {
-            <div class="alert alert-success" role="status">
-                @successMessage
-            </div>
-        }
+        <partial name="_SuccessMessage" />
 
         <article class="card shadow-sm mb-4">
             <div class="card-body p-4">
