@@ -25,5 +25,11 @@ namespace MyBookmarks.Data.Repositories.Contracts
         /// </summary>
         /// <returns>False if the entry is missing; otherwise, true after saving.</returns>
         Task<bool> UpdateAsync(int id, string question, string answer);
+
+        /// <summary>
+        /// Deletes a FAQ entry and saves the changes to the database.
+        /// </summary>
+        /// <returns>False if the entry is missing; otherwise, true after saving.</returns>
+        Task<bool> DeleteAsync(int id);
     }
 }

@@ -1,0 +1,38 @@
+@model MyBookmarks.ViewModels.Faq.FaqDeleteViewModel
+
+@{
+    ViewData["Title"] = "Delete FAQ entry";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-4">@ViewData["Title"]</h1>
+
+                <p>Are you sure you want to delete this FAQ entry?</p>
+                <h2 class="h5 text-break mb-4">@Model.Question</h2>
+
+                <div class="alert alert-warning">
+                    The question and its answer will be permanently deleted.
+                </div>
+
+                <form asp-area="@AreaConstants.Admin"
+                      asp-controller="Faq"
+                      asp-action="Delete"
+                      asp-route-id="@Model.Id"
+                      method="post">
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                        <a asp-area="@AreaConstants.Admin"
+                           asp-controller="Faq"
+                           asp-action="Index"
+                           class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

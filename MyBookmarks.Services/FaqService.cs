@@ -69,5 +69,33 @@ namespace MyBookmarks.Services
 
             return await faqRepository.UpdateAsync(dto.Id, dto.Question.Trim(), dto.Answer.Trim());
         }
+
+        /// <inheritdoc />
+        public async Task<bool> TryDeleteAsync(int id)
+        {
+            if (id <= 0)
+            {
+                return false;
+            }
+
+            return await faqRepository.DeleteAsync(id);
+        }
+
+        /// <inheritdoc />
+        public async Task<FaqDeleteDto?> GetForDeleteAsync(int id)
+        {
+            FaqEntry? entry = await faqRepository.GetByIdAsync(id);
+
+            if (entry == null)
+            {
+                return null;
+            }
+
+            return new FaqDeleteDto
+            {
+                Id = entry.Id,
+                Question = entry.Question
+            };
+        }
     }
 }

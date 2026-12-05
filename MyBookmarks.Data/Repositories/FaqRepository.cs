@@ -54,5 +54,21 @@ namespace MyBookmarks.Data.Repositories
             await dbContext.SaveChangesAsync();
             return true;
         }
+
+        /// <inheritdoc />
+        public async Task<bool> DeleteAsync(int id)
+        {
+            FaqEntry? entry = await dbContext.FaqEntries
+                .FirstOrDefaultAsync(f => f.Id == id);
+
+            if (entry == null)
+            {
+                return false;
+            }
+
+            dbContext.FaqEntries.Remove(entry);
+            await dbContext.SaveChangesAsync();
+            return true;
+        }
     }
 }

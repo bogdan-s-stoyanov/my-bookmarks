@@ -112,5 +112,49 @@ namespace MyBookmarks.Areas.Admin.Controllers
             TempData["SuccessMessage"] = "The FAQ entry has been updated.";
             return RedirectToAction(nameof(Index));
         }
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id)
+        {
+            if (!ModelState.IsValid || id <= 0)
+            {
+                return BadRequest("Invalid FAQ entry id.");
+            }
+
+            FaqDeleteDto? entry = await faqService.GetForDeleteAsync(id);
+
+            if (entry == null)
+            {
+                return NotFound();
+            }
+
+            FaqDeleteViewModel model = new()
+            {
+                Id = entry.Id,
+                Question = entry.Question
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ActionName("Delete")]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            if (!ModelState.IsValid || id <= 0)
+            {
+                return BadRequest("Invalid FAQ entry id.");
+            }
+
+            bool deleted = await faqService.TryDeleteAsync(id);
+
+            if (!deleted)
+            {
+                return NotFound();
+            }
+
+            TempData["SuccessMessage"] = "The FAQ entry has been deleted.";
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

@@ -30,5 +30,19 @@ namespace MyBookmarks.Services.Contracts
         /// <returns>False if the entry is missing; otherwise, true after saving.</returns>
         /// <remarks>The caller must enforce administrator authorization.</remarks>
         Task<bool> EditAsync(FaqEditDto dto);
+
+        /// <summary>
+        /// Deletes a FAQ entry identified by its ID.
+        /// </summary>
+        /// <returns>False if the ID is not positive or the entry is missing; otherwise, true after deletion.</returns>
+        /// <remarks>The caller must enforce administrator authorization.</remarks>
+        Task<bool> TryDeleteAsync(int id);
+
+        /// <summary>
+        /// Returns the FAQ ID and question for deletion confirmation.
+        /// </summary>
+        /// <returns>The confirmation data, or null if the entry does not exist.</returns>
+        /// <remarks>The caller must enforce administrator authorization.</remarks>
+        Task<FaqDeleteDto?> GetForDeleteAsync(int id);
     }
 }
