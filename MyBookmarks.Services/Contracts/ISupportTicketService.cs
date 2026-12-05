@@ -1,6 +1,7 @@
 using MyBookmarks.Common.Enums;
 using MyBookmarks.Services.DTOs.Pagination;
 using MyBookmarks.Services.DTOs.SupportTicket;
+using MyBookmarks.Services.Results;
 
 namespace MyBookmarks.Services.Contracts
 {
@@ -39,5 +40,12 @@ namespace MyBookmarks.Services.Contracts
         /// <returns>The ticket details, or null if the ticket does not exist.</returns>
         /// <remarks>The caller must enforce administrator authorization.</remarks>
         Task<AdminSupportTicketDetailsDto?> GetDetailsForAdminAsync(int id);
+
+        /// <summary>
+        /// Updates a ticket's status and administrator response after validating their values.
+        /// </summary>
+        /// <returns>Success, NotFound, InvalidStatus, or ResponseTooLong.</returns>
+        /// <remarks>The caller must enforce administrator authorization.</remarks>
+        Task<SupportTicketEditResult> EditAsync(AdminSupportTicketEditDto dto);
     }
 }

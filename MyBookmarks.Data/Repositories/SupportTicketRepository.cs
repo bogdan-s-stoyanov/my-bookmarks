@@ -90,5 +90,23 @@ namespace MyBookmarks.Data.Repositories
                 .Include(t => t.User)
                 .FirstOrDefaultAsync(t => t.Id == id);
         }
+
+        /// <inheritdoc />
+        public async Task<bool> UpdateAsync(int id, SupportTicketStatus status, string? adminResponse)
+        {
+            SupportTicket? ticket = await dbContext.SupportTickets
+                .FirstOrDefaultAsync(t => t.Id == id);
+
+            if (ticket == null)
+            {
+                return false;
+            }
+
+            ticket.Status = status;
+            ticket.AdminResponse = adminResponse;
+
+            await dbContext.SaveChangesAsync();
+            return true;
+        }
     }
 }

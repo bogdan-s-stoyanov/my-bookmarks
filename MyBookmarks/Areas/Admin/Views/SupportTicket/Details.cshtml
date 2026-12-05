@@ -12,6 +12,13 @@
     <div class="col-12 col-lg-8">
         <h1 class="h2 mb-4">@ViewData["Title"]</h1>
 
+        @if (TempData["SuccessMessage"] is string successMessage)
+        {
+            <div class="alert alert-success" role="status">
+                @successMessage
+            </div>
+        }
+
         <article class="card shadow-sm mb-4">
             <div class="card-body p-4">
                 <h2 class="h4 text-break mb-3">@Model.Title</h2>
@@ -50,11 +57,20 @@
             </div>
         </section>
 
-        <a asp-area="@AreaConstants.Admin"
-           asp-controller="SupportTicket"
-           asp-action="Index"
-           class="btn btn-outline-secondary">
-            Back to support tickets
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-area="@AreaConstants.Admin"
+               asp-controller="SupportTicket"
+               asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="btn btn-primary">
+                Update ticket
+            </a>
+            <a asp-area="@AreaConstants.Admin"
+               asp-controller="SupportTicket"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+                Back to support tickets
+            </a>
+        </div>
     </div>
 </div>

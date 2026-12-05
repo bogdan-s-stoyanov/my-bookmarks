@@ -1,10 +1,12 @@
 using MyBookmarks.Common.Constants;
+using MyBookmarks.Common.Constants.Validation;
 using MyBookmarks.Common.Enums;
 using MyBookmarks.Data.Models;
 using MyBookmarks.Data.Repositories.Contracts;
 using MyBookmarks.Services.Contracts;
 using MyBookmarks.Services.DTOs.Pagination;
 using MyBookmarks.Services.DTOs.SupportTicket;
+using MyBookmarks.Services.Results;
 
 namespace MyBookmarks.Services
 {
@@ -140,6 +142,42 @@ namespace MyBookmarks.Services
                 CreatedOn = ticket.CreatedOn,
                 AdminResponse = ticket.AdminResponse
             };
+        }
+
+        /// <inheritdoc />
+        public async Task<SupportTicketEditResult> EditAsync(AdminSupportTicketEditDto dto)
+        {
+            if (dto.Id <= 0)
+            {
+                return SupportTicketEditResult.NotFound;
+            }
+
+            if (!Enum.IsDefined(dto.Status))
+            {
+                return SupportTicketEditResult.InvalidStatus;
+            }
+
+            if (dto.AdminResponse?.Length > SupportTicketValidationConstants.AdminResponseMaxLength)
+            {
+                return SupportTicketEditResult.ResponseTooLong;
+            }
+
+            string? adminResponse = null;
+
+            if (!string.IsNullOrWhiteSpace(dto.AdminResponse))
+            {
+                adminResponse = dto.AdminResponse.Trim();
+            }
+
+            bool updated = await supportTicketRepository.UpdateAsync(
+                dto.Id, dto.Status, adminResponse);
+
+            if (!updated)
+            {
+                return SupportTicketEditResult.NotFound;
+            }
+
+            return SupportTicketEditResult.Success;
         }
     }
 }

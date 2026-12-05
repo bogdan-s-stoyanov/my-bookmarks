@@ -1,6 +1,8 @@
 ﻿@{
     bool isAuthenticated = User.Identity?.IsAuthenticated == true;
+    bool isAdmin = isAuthenticated && User.IsInRole(RoleConstants.Administrator);
 }
+@using MyBookmarks.Common.Constants
 <!doctype html>
 <html lang="en">
 <head>
@@ -15,7 +17,7 @@
 <body class="sb-nav-fixed @(isAuthenticated ? "" : "guest-layout")">
     <header>
         <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
-            <a class="navbar-brand ps-3" asp-area="" asp-controller="Home" asp-action="Index">MyBookmarks</a>
+            <a class="navbar-brand ps-3" asp-area="@(isAdmin ? AreaConstants.Admin : "")" asp-controller="Home" asp-action="Index">MyBookmarks</a>
             @if (isAuthenticated)
             {
                 <button class="btn btn-link btn-sm text-white"
@@ -37,16 +39,29 @@
                 <nav class="sb-sidenav sb-sidenav-dark" aria-label="Main navigation">
                     <div class="sb-sidenav-menu">
                         <div class="nav">
-                            <div class="sb-sidenav-menu-heading">MyBookmarks</div>
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index"> Home </a>
-                            <a class="nav-link" asp-area="" asp-controller="Bookmark" asp-action="Index"> Bookmarks </a>
-                            <a class="nav-link" asp-area="" asp-controller="Category" asp-action="Index"> Categories </a>
-                            <a class="nav-link" asp-area="" asp-controller="Collection" asp-action="Index"> Collections </a>
+                            @if (isAdmin)
+                            {
+                                <div class="sb-sidenav-menu-heading">Administration</div>
+                                <a class="nav-link" asp-area="@AreaConstants.Admin" asp-controller="Home" asp-action="Index">
+                                    Administration
+                                </a>
+                                <a class="nav-link" asp-area="@AreaConstants.Admin" asp-controller="SupportTicket" asp-action="Index">
+                                    Support tickets
+                                </a>
+                            }
+                            else
+                            {
+                                <div class="sb-sidenav-menu-heading">MyBookmarks</div>
+                                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index"> Home </a>
+                                <a class="nav-link" asp-area="" asp-controller="Bookmark" asp-action="Index"> Bookmarks </a>
+                                <a class="nav-link" asp-area="" asp-controller="Category" asp-action="Index"> Categories </a>
+                                <a class="nav-link" asp-area="" asp-controller="Collection" asp-action="Index"> Collections </a>
 
-                            <div class="sb-sidenav-menu-heading">Help &amp; Support</div>
-                            <a class="nav-link" asp-area="" asp-controller="SupportTicket" asp-action="Index">
-                                My support requests
-                            </a>
+                                <div class="sb-sidenav-menu-heading">Help &amp; Support</div>
+                                <a class="nav-link" asp-area="" asp-controller="SupportTicket" asp-action="Index">
+                                    My support requests
+                                </a>
+                            }
                         </div>
                     </div>
                     @if (User.Identity?.IsAuthenticated == true)
