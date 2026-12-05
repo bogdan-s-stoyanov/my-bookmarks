@@ -1,4 +1,4 @@
-namespace MyBookmarks.Common.EntityValidation
+namespace MyBookmarks.Common.Constants.Validation
 {
     /// <summary>
     /// Defines shared field length limits for collections.

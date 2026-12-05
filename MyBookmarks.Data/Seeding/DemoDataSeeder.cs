@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MyBookmarks.Data.Models;
+using MyBookmarks.Common.Enums;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -18,6 +19,8 @@ namespace MyBookmarks.Data.Seeding
         private const string DemoEmail = "demo@mybookmarks.test";
         private const string DemoPassword = "Demo123!";
         private const string SeedClaimType = "MyBookmarks.DemoDataSeeded";
+        private const string FaqSeedClaimType = "MyBookmarks.DemoFaqSeeded";
+        private const string SupportTicketsSeedClaimType = "MyBookmarks.DemoSupportTicketsSeeded";
 
         /// <summary>
         /// Ensures the demo account exists and loads its sample data once.
@@ -37,6 +40,9 @@ namespace MyBookmarks.Data.Seeding
             UserManager<IdentityUser> userManager)
         {
             IdentityUser user = await EnsureDemoUserAsync(userManager);
+
+            await SeedFaqAsync(dbContext, user.Id);
+            await SeedSupportTicketsAsync(dbContext, user.Id);
 
             bool alreadySeeded = await dbContext.UserClaims
                 .AnyAsync(c =>
@@ -61,6 +67,110 @@ namespace MyBookmarks.Data.Seeding
             {
                 UserId = user.Id,
                 ClaimType = SeedClaimType,
+                ClaimValue = "true"
+            });
+
+            await dbContext.SaveChangesAsync();
+        }
+
+        // A separate marker allows FAQ seeding even when the original demo data was already seeded.
+        private static async Task SeedFaqAsync(MyBookmarksDbContext dbContext, string userId)
+        {
+            bool alreadySeeded = await dbContext.UserClaims
+                .AnyAsync(c => c.UserId == userId &&
+                    c.ClaimType == FaqSeedClaimType && c.ClaimValue == "true");
+
+            if (alreadySeeded)
+            {
+                return;
+            }
+
+            List<FaqEntry> entries = new()
+            {
+                new FaqEntry
+                {
+                    Question = "What is the difference between categories and collections?",
+                    Answer = "A bookmark can have one category. Collections group bookmarks for a topic or purpose, and the same bookmark can belong to several collections."
+                },
+                new FaqEntry
+                {
+                    Question = "How do I find my saved bookmarks?",
+                    Answer = "Open Bookmarks and use the search field to search by title. You can also filter by category or favorites and change the sort order."
+                },
+                new FaqEntry
+                {
+                    Question = "How do I contact support?",
+                    Answer = "Open My support requests under Help & Support and select Contact support. After sending your message, open its details to check the status and the administrator's response."
+                }
+            };
+
+            foreach (FaqEntry entry in entries)
+            {
+                bool exists = await dbContext.FaqEntries
+                    .AnyAsync(f => f.Question == entry.Question);
+
+                if (!exists)
+                {
+                    dbContext.FaqEntries.Add(entry);
+                }
+            }
+
+            dbContext.UserClaims.Add(new IdentityUserClaim<string>
+            {
+                UserId = userId,
+                ClaimType = FaqSeedClaimType,
+                ClaimValue = "true"
+            });
+
+            await dbContext.SaveChangesAsync();
+        }
+
+        // Keep this marker separate so existing demo accounts also receive the new sample tickets once.
+        private static async Task SeedSupportTicketsAsync(MyBookmarksDbContext dbContext, string userId)
+        {
+            bool alreadySeeded = await dbContext.UserClaims
+                .AnyAsync(c => c.UserId == userId &&
+                    c.ClaimType == SupportTicketsSeedClaimType && c.ClaimValue == "true");
+
+            if (alreadySeeded)
+            {
+                return;
+            }
+
+            DateTime now = DateTime.UtcNow;
+
+            dbContext.SupportTickets.AddRange(
+                new SupportTicket
+                {
+                    UserId = userId,
+                    Title = "Suggestion: import bookmarks from a browser",
+                    Description = "Could you add an option to import bookmarks exported from a browser? This would make it easier to move my existing links to MyBookmarks.",
+                    Status = SupportTicketStatus.New,
+                    CreatedOn = now.AddDays(-1)
+                },
+                new SupportTicket
+                {
+                    UserId = userId,
+                    Title = "A saved website no longer opens",
+                    Description = "One of my saved links is no longer available. Should I edit the bookmark URL or create a new bookmark?",
+                    Status = SupportTicketStatus.InProgress,
+                    CreatedOn = now.AddDays(-2),
+                    AdminResponse = "Please send us the affected URL and the message shown by your browser so we can investigate."
+                },
+                new SupportTicket
+                {
+                    UserId = userId,
+                    Title = "Can a bookmark belong to several collections?",
+                    Description = "I want to keep the same learning resource in two collections. Do I need to save the bookmark twice?",
+                    Status = SupportTicketStatus.Resolved,
+                    CreatedOn = now.AddDays(-3),
+                    AdminResponse = "You can add the same bookmark to several collections without saving it again. Open each collection and use Add bookmarks to select the existing bookmark."
+                });
+
+            dbContext.UserClaims.Add(new IdentityUserClaim<string>
+            {
+                UserId = userId,
+                ClaimType = SupportTicketsSeedClaimType,
                 ClaimValue = "true"
             });
 

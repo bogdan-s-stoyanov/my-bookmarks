@@ -18,7 +18,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
-using MyBookmarks.Common;
+using MyBookmarks.Common.Constants;
+using MyBookmarks.Common.Constants.Validation;
 
 namespace MyBookmarks.Areas.Identity.Pages.Account
 {
@@ -108,6 +109,19 @@ namespace MyBookmarks.Areas.Identity.Pages.Account
 
                 if (result.Succeeded)
                 {
+                    IdentityResult roleResult = await _userManager
+                        .AddToRoleAsync(user, RoleConstants.User);
+
+                    if (!roleResult.Succeeded)
+                    {
+                        string errors = string.Join(
+                            "; ",
+                            roleResult.Errors.Select(e => e.Description));
+
+                        throw new InvalidOperationException(
+                            $"Could not assign the User role: {errors}");
+                    }
+
                     _logger.LogInformation("User created a new account with password.");
 
                     var userId = await _userManager.GetUserIdAsync(user);

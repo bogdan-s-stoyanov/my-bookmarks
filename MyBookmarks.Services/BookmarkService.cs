@@ -1,6 +1,6 @@
 using Microsoft.Data.SqlClient;
-using MyBookmarks.Common;
-using MyBookmarks.Common.EntityValidation;
+using MyBookmarks.Common.Constants;
+using MyBookmarks.Common.Constants.Validation;
 using MyBookmarks.Common.Enums;
 using MyBookmarks.Data.Models;
 using MyBookmarks.Data.Repositories.Contracts;

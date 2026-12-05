@@ -1,0 +1,117 @@
+@using MyBookmarks.Common.Enums
+@model MyBookmarks.ViewModels.SupportTicket.AdminSupportTicketIndexViewModel
+
+@{
+    ViewData["Title"] = "Support tickets";
+}
+
+<h1 class="h2 mb-4">@ViewData["Title"]</h1>
+
+<form asp-area="@AreaConstants.Admin" asp-controller="SupportTicket" asp-action="Index" method="get" class="mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-12 col-sm-6 col-lg-3">
+            <label asp-for="Status" class="form-label">Status</label>
+            <select asp-for="Status" class="form-select">
+                <option value="">All</option>
+                <option value="@SupportTicketStatus.New">New</option>
+                <option value="@SupportTicketStatus.InProgress">In progress</option>
+                <option value="@SupportTicketStatus.Resolved">Resolved</option>
+            </select>
+        </div>
+        <div class="col-auto d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Apply</button>
+            <a asp-area="@AreaConstants.Admin" asp-controller="SupportTicket" asp-action="Index"
+               class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </div>
+</form>
+
+<p class="text-muted">Matching tickets: @Model.TotalCount</p>
+
+@if (Model.Tickets.Count == 0)
+{
+    <div class="alert alert-info">
+        @(Model.Status.HasValue ? "No support tickets match the selected status." : "No support tickets have been submitted yet.")
+    </div>
+}
+else
+{
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Subject</th>
+                        <th scope="col">From</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Submitted (UTC)</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ticket in Model.Tickets)
+                    {
+                        string statusText = ticket.Status == SupportTicketStatus.InProgress
+                            ? "In progress"
+                            : ticket.Status.ToString();
+
+                        <tr>
+                            <td class="text-break">@ticket.Title</td>
+                            <td class="text-break">@(ticket.UserEmail ?? "Not provided")</td>
+                            <td>@statusText</td>
+                            <td class="text-nowrap">@ticket.CreatedOn.ToString("dd MMM yyyy, HH:mm")</td>
+                            <td>
+                                <a asp-area="@AreaConstants.Admin"
+                                   asp-controller="SupportTicket"
+                                   asp-action="Details"
+                                   asp-route-id="@ticket.Id"
+                                   class="btn btn-sm btn-outline-primary text-nowrap">
+                                    View details
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="mt-4" aria-label="Support ticket pages">
+        <ul class="pagination justify-content-center">
+            @if (Model.PageNumber > 1)
+            {
+                <li class="page-item">
+                    <a class="page-link" asp-area="@AreaConstants.Admin" asp-controller="SupportTicket" asp-action="Index"
+                       asp-route-pageNumber="@(Model.PageNumber - 1)" asp-route-status="@Model.Status">
+                        Previous
+                    </a>
+                </li>
+            }
+            else
+            {
+                <li class="page-item disabled"><span class="page-link">Previous</span></li>
+            }
+
+            <li class="page-item">
+                <span class="page-link text-body">Page @Model.PageNumber of @Model.TotalPages</span>
+            </li>
+
+            @if (Model.PageNumber < Model.TotalPages)
+            {
+                <li class="page-item">
+                    <a class="page-link" asp-area="@AreaConstants.Admin" asp-controller="SupportTicket" asp-action="Index"
+                       asp-route-pageNumber="@(Model.PageNumber + 1)" asp-route-status="@Model.Status">
+                        Next
+                    </a>
+                </li>
+            }
+            else
+            {
+                <li class="page-item disabled"><span class="page-link">Next</span></li>
+            }
+        </ul>
+    </nav>
+}
