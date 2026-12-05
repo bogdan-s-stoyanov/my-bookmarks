@@ -1,0 +1,44 @@
+@model List<MyBookmarks.ViewModels.Faq.FaqListItemViewModel>
+
+@{
+    ViewData["Title"] = "Manage FAQ";
+}
+
+<h1 class="h2 mb-4">@ViewData["Title"]</h1>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success" role="status">
+        @successMessage
+    </div>
+}
+
+<a asp-area="@AreaConstants.Admin"
+   asp-controller="Faq"
+   asp-action="Create"
+   class="btn btn-primary mb-4">
+    Add FAQ entry
+</a>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">
+        No FAQ entries have been added yet.
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var entry in Model)
+        {
+            <div class="col-12">
+                <article class="card shadow-sm">
+                    <div class="card-body">
+                        <h2 class="h5 text-break mb-3">@entry.Question</h2>
+                        <p class="text-break mb-0" style="white-space: pre-wrap;">@entry.Answer</p>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}
