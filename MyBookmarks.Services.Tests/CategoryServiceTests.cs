@@ -210,6 +210,7 @@ namespace MyBookmarks.Services.Tests
             Assert.That(result, Is.False);
             categoryRepository.Verify(repository => repository.DeleteAsync(It.IsAny<Category>()), Times.Never);
         }
+
         [Test]
         public async Task GetUserCategoriesAsync_WhenPageIsValid_ReturnsRequestedPageAndCategoryData()
         {
@@ -304,6 +305,139 @@ namespace MyBookmarks.Services.Tests
                 Assert.That(result.TotalCount, Is.Zero);
                 Assert.That(result.Items, Is.Empty);
             });
+        }
+        [Test]
+        public async Task GetForEditAsync_WhenCategoryIsFound_ReturnsCategoryData()
+        {
+            // Arrange
+            const string userId = "user-1";
+            Category category = new() { Id = 10, UserId = userId, Name = "Development" };
+
+            categoryRepository
+                .Setup(repository => repository.GetById(userId, category.Id))
+                .ReturnsAsync(category);
+
+            // Act
+            CategoryEditDto? result = await categoryService.GetForEditAsync(userId, category.Id);
+
+            // Assert
+            Assert.That(result, Is.Not.Null);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result!.Id, Is.EqualTo(category.Id));
+                Assert.That(result.Name, Is.EqualTo(category.Name));
+            });
+        }
+
+        [Test]
+        public async Task GetForEditAsync_WhenCategoryIsNotFound_ReturnsNull()
+        {
+            // Arrange
+            const string userId = "user-1";
+            const int categoryId = 10;
+
+            categoryRepository
+                .Setup(repository => repository.GetById(userId, categoryId))
+                .ReturnsAsync((Category?)null);
+
+            // Act
+            CategoryEditDto? result = await categoryService.GetForEditAsync(userId, categoryId);
+
+            // Assert
+            Assert.That(result, Is.Null);
+        }
+
+        [Test]
+        public async Task GetForDeleteAsync_WhenCategoryIsFound_ReturnsCategoryData()
+        {
+            // Arrange
+            const string userId = "user-1";
+            Category category = new() { Id = 10, UserId = userId, Name = "Development" };
+
+            categoryRepository
+                .Setup(repository => repository.GetById(userId, category.Id))
+                .ReturnsAsync(category);
+
+            // Act
+            CategoryDeleteDto? result = await categoryService.GetForDeleteAsync(userId, category.Id);
+
+            // Assert
+            Assert.That(result, Is.Not.Null);
+            Assert.Multiple(() =>
+            {
+                Assert.That(result!.Id, Is.EqualTo(category.Id));
+                Assert.That(result.Name, Is.EqualTo(category.Name));
+            });
+        }
+
+        [Test]
+        public async Task GetForDeleteAsync_WhenCategoryIsNotFound_ReturnsNull()
+        {
+            // Arrange
+            const string userId = "user-1";
+            const int categoryId = 10;
+
+            categoryRepository
+                .Setup(repository => repository.GetById(userId, categoryId))
+                .ReturnsAsync((Category?)null);
+
+            // Act
+            CategoryDeleteDto? result = await categoryService.GetForDeleteAsync(userId, categoryId);
+
+            // Assert
+            Assert.That(result, Is.Null);
+        }
+
+        [Test]
+        public async Task GetOptionsAsync_WhenUserHasCategories_ReturnsAllCategoryOptions()
+        {
+            // Arrange
+            const string userId = "user-1";
+            int categoryCount = PageConstants.CategoriesPageSize + 1;
+            List<Category> categories = Enumerable.Range(1, categoryCount)
+                .Select(id => new Category
+                {
+                    Id = id,
+                    UserId = userId,
+                    Name = $"Category {id}"
+                })
+                .ToList();
+
+            categoryRepository
+                .Setup(repository => repository.CountCategoriesForUserAsync(userId))
+                .ReturnsAsync(categoryCount);
+
+            categoryRepository
+                .Setup(repository => repository.GetCategoriesByUserIdAsync(userId, categoryCount, 0))
+                .ReturnsAsync(categories);
+
+            // Act
+            List<CategoryListItemDto> result = await categoryService.GetOptionsAsync(userId);
+
+            // Assert
+            Assert.That(result.Select(category => (category.Id, category.Name)),
+                Is.EqualTo(categories.Select(category => (category.Id, category.Name))));
+            categoryRepository.Verify(repository => repository.GetCategoriesByUserIdAsync(
+                userId, categoryCount, 0), Times.Once);
+        }
+
+        [Test]
+        public async Task GetOptionsAsync_WhenUserHasNoCategories_ReturnsEmptyListWithoutFetchingCategories()
+        {
+            // Arrange
+            const string userId = "user-1";
+
+            categoryRepository
+                .Setup(repository => repository.CountCategoriesForUserAsync(userId))
+                .ReturnsAsync(0);
+
+            // Act
+            List<CategoryListItemDto> result = await categoryService.GetOptionsAsync(userId);
+
+            // Assert
+            Assert.That(result, Is.Empty);
+            categoryRepository.Verify(repository => repository.GetCategoriesByUserIdAsync(
+                It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never);
         }
     }
 }
