@@ -30,7 +30,14 @@ namespace MyBookmarks.Controllers
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            Response.StatusCode = StatusCodes.Status500InternalServerError;
+            return View(new ErrorViewModel
+            {
+                StatusCode = StatusCodes.Status500InternalServerError,
+                Title = "Something went wrong",
+                Message = "We couldn't complete your request. Please try again later.",
+                RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
+            });
         }
     }
 }

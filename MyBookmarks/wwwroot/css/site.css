@@ -244,3 +244,14 @@ html {
 .admin-home {
     max-width: 1100px;
 }
+
+.error-page {
+    max-width: 680px;
+}
+
+.error-page-code {
+    color: #6c757d;
+    font-size: clamp(3rem, 8vw, 5rem);
+    font-weight: 700;
+    line-height: 1.1;
+}
