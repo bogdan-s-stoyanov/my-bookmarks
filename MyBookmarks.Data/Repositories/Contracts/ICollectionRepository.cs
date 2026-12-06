@@ -43,7 +43,8 @@ namespace MyBookmarks.Data.Repositories.Contracts
         /// Adds a collection and saves the changes to the database.
         /// </summary>
         /// <param name="collection">The collection to add.</param>
-        Task AddAsync(Collection collection);
+        /// <returns>False for a duplicate name for the same user; otherwise, true after saving.</returns>
+        Task<bool> AddAsync(Collection collection);
 
         /// <summary>
         /// Retrieves a collection by ID that belongs to the specified user.
@@ -70,7 +71,8 @@ namespace MyBookmarks.Data.Repositories.Contracts
         /// Updates a collection and saves the changes to the database.
         /// </summary>
         /// <param name="collection">The collection containing the updated data.</param>
-        Task UpdateAsync(Collection collection);
+        /// <returns>False if another collection for the same user has the name; otherwise, true after saving.</returns>
+        Task<bool> UpdateAsync(Collection collection);
 
         /// <summary>
         /// Deletes a collection and saves the changes to the database.
@@ -99,7 +101,8 @@ namespace MyBookmarks.Data.Repositories.Contracts
         /// </summary>
         /// <param name="bookmarkCollection">The link between an existing bookmark and collection.</param>
         /// <remarks>
-        /// The caller must verify ownership of both resources and check that the link does not already exist.
+        /// The caller must verify ownership of both resources. An already existing link is treated as success,
+        /// including when another request adds the link during the save.
         /// </remarks>
         Task AddBookmarkAsync(BookmarkCollection bookmarkCollection);
 

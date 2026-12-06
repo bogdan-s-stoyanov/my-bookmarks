@@ -48,7 +48,8 @@ namespace MyBookmarks.Data.Repositories.Contracts
         /// Adds a bookmark and saves the changes to the database.
         /// </summary>
         /// <param name="bookmark">The bookmark to add.</param>
-        Task AddAsync(Bookmark bookmark);
+        /// <returns>False for a duplicate title for the same user; otherwise, true after saving.</returns>
+        Task<bool> AddAsync(Bookmark bookmark);
 
         /// <summary>
         /// Checks whether a bookmark with the specified ID belongs to the user.
@@ -94,7 +95,9 @@ namespace MyBookmarks.Data.Repositories.Contracts
         /// Updates a bookmark and saves the changes to the database.
         /// </summary>
         /// <param name="bookmark">The bookmark containing the updated data.</param>
-        Task UpdateAsync(Bookmark bookmark);
+        /// <returns>False if another bookmark for the same user has the title; otherwise, true after saving.</returns>
+        /// <remarks>The bookmark must already be tracked by this repository's context.</remarks>
+        Task<bool> UpdateAsync(Bookmark bookmark);
 
         /// <summary>
         /// Checks whether the user has another bookmark with the specified title.

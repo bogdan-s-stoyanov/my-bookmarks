@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using MyBookmarks.Common.Constants;
 using MyBookmarks.Data.Models;
 using MyBookmarks.Data.Repositories.Contracts;
@@ -76,9 +75,7 @@ namespace MyBookmarks.Services
                 Name = name
             };
 
-            await categoryRepository.AddAsync(category);
-
-            return true;
+            return await categoryRepository.AddAsync(category);
         }
 
         /// <inheritdoc />
@@ -119,7 +116,12 @@ namespace MyBookmarks.Services
 
             category.Name = name;
 
-            await categoryRepository.UpdateAsync(category);
+            bool updated = await categoryRepository.UpdateAsync(category);
+
+            if (!updated)
+            {
+                return CategoryEditResult.DuplicateName;
+            }
 
             return CategoryEditResult.Success;
         }

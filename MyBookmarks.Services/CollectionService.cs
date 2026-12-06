@@ -81,9 +81,7 @@ namespace MyBookmarks.Services
                 UserId = userId
             };
 
-            await collectionRepository.AddAsync(collection);
-
-            return true;
+            return await collectionRepository.AddAsync(collection);
         }
 
         /// <inheritdoc />
@@ -129,7 +127,12 @@ namespace MyBookmarks.Services
             collection.Name = name;
             collection.Description = dto.Description?.Trim();
 
-            await collectionRepository.UpdateAsync(collection);
+            bool updated = await collectionRepository.UpdateAsync(collection);
+
+            if (!updated)
+            {
+                return CollectionEditResult.DuplicateName;
+            }
 
             return CollectionEditResult.Success;
         }

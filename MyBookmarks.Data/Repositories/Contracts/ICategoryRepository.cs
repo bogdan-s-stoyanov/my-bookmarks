@@ -33,7 +33,8 @@ namespace MyBookmarks.Data.Repositories.Contracts
         /// Adds a category and saves the changes to the database.
         /// </summary>
         /// <param name="category">The category to add.</param>
-        Task AddAsync(Category category);
+        /// <returns>False for a duplicate name for the same user; otherwise, true after saving.</returns>
+        Task<bool> AddAsync(Category category);
 
         /// <summary>
         /// Retrieves a category by ID that belongs to the specified user.
@@ -60,7 +61,8 @@ namespace MyBookmarks.Data.Repositories.Contracts
         /// Updates a category and saves the changes to the database.
         /// </summary>
         /// <param name="category">The category containing the updated data.</param>
-        Task UpdateAsync(Category category);
+        /// <returns>False if another category for the same user has the name; otherwise, true after saving.</returns>
+        Task<bool> UpdateAsync(Category category);
 
         /// <summary>
         /// Deletes a category and saves the changes to the database.

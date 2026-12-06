@@ -1,4 +1,3 @@
-using Microsoft.Data.SqlClient;
 using MyBookmarks.Common.Constants;
 using MyBookmarks.Common.Constants.Validation;
 using MyBookmarks.Common.Enums;
@@ -121,7 +120,12 @@ namespace MyBookmarks.Services
                 IsFavorite = false,
             };
 
-            await bookmarkRepository.AddAsync(bookmark);
+            bool created = await bookmarkRepository.AddAsync(bookmark);
+
+            if (!created)
+            {
+                return BookmarkCreateResult.DuplicateTitle;
+            }
 
             return BookmarkCreateResult.Success;
         }
@@ -198,7 +202,12 @@ namespace MyBookmarks.Services
             bookmark.Description = bookmarkEditDto.Description?.Trim();
             bookmark.CategoryId = bookmarkEditDto.CategoryId;
 
-            await bookmarkRepository.UpdateAsync(bookmark);
+            bool updated = await bookmarkRepository.UpdateAsync(bookmark);
+
+            if (!updated)
+            {
+                return BookmarkEditResult.DuplicateTitle;
+            }
 
             return BookmarkEditResult.Success;
         }
@@ -249,9 +258,7 @@ namespace MyBookmarks.Services
 
             bookmark.IsFavorite = !bookmark.IsFavorite;
 
-            await bookmarkRepository.UpdateAsync(bookmark);
-
-            return true;
+            return await bookmarkRepository.UpdateAsync(bookmark);
         }
     }
 }
