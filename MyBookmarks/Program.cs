@@ -99,11 +99,12 @@ namespace MyBookmarks
             }
             else
             {
-                app.UseExceptionHandler("/Home/Error");
+                app.UseExceptionHandler("/Error/500");
                 app.UseHsts();
             }
 
             app.UseHttpsRedirection();
+            app.UseStatusCodePagesWithReExecute("/Error/{0}");
             app.UseRouting();
 
             app.UseAuthentication();
@@ -124,6 +125,9 @@ namespace MyBookmarks
 
             app.MapRazorPages()
                .WithStaticAssets();
+
+            app.MapFallbackToController("{**path}", "NotFoundPage", "Error")
+                .AllowAnonymous();
 
             await app.RunAsync();
         }

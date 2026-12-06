@@ -1,14 +1,20 @@
-﻿@model BookmarkCreateViewModel
+@model BookmarkCreateViewModel
 
 @{
     ViewData["Title"] = "Add bookmark";
 }
 
 <div class="row justify-content-center">
-    <div class="col-12 col-md-8 col-lg-6">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h3 mb-4">@ViewData["Title"]</h1>
+    <div class="col-12 app-form-container">
+        <div class="card app-form">
+            <div class="card-body">
+                <partial name="_PageHeading" model="@(new MyBookmarks.ViewModels.Shared.PageHeadingViewModel
+                {
+                    Title = ViewData["Title"]?.ToString() ?? string.Empty,
+                    Description = "Save a useful link to your library.",
+                    Icon = "add",
+                    IsCompact = true
+                })" />
 
                 <form asp-controller="Bookmark"
                       asp-action="Create"
@@ -36,7 +42,9 @@
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="Description" class="form-label"></label>
+                        <label asp-for="Description" class="form-label">
+                            Description <span class="text-muted fw-normal">(optional)</span>
+                        </label>
                         <textarea asp-for="Description"
                                   class="form-control"
                                   rows="3"></textarea>
@@ -46,7 +54,7 @@
 
                     <div class="mb-4">
                         <label asp-for="CategoryId"
-                               class="form-label">Category</label>
+                               class="form-label">Category <span class="text-muted fw-normal">(optional)</span></label>
                         <select asp-for="CategoryId"
                                 class="form-select">
                             <option value="">No category</option>
@@ -62,14 +70,14 @@
                               class="text-danger"></span>
                     </div>
 
-                    <button type="submit" class="btn btn-primary">
-                        Save bookmark
-                    </button>
-
-                    <a asp-action="Index"
-                       class="btn btn-outline-secondary">
-                        Cancel
-                    </a>
+                    <div class="app-form-actions d-flex flex-wrap gap-3">
+                        <button type="submit" class="btn btn-primary">
+                            Save bookmark
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                    </div>
                 </form>
             </div>
         </div>

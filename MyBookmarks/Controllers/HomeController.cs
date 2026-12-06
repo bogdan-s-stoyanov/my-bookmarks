@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MyBookmarks.ViewModels;
-using System.Diagnostics;
+using MyBookmarks.Common.Constants;
 
 namespace MyBookmarks.Controllers
 {
@@ -13,18 +12,13 @@ namespace MyBookmarks.Controllers
     {
         public IActionResult Index()
         {
+            if (User.Identity?.IsAuthenticated == true && User.IsInRole(RoleConstants.Administrator))
+            {
+                return RedirectToAction(nameof(Index), "Home", new { area = AreaConstants.Admin });
+            }
+
             return View();
         }
 
-        public IActionResult Privacy()
-        {
-            return View();
-        }
-
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-        }
     }
 }

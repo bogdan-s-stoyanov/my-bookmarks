@@ -1,10 +1,17 @@
-﻿@model CollectionAddBookmarksViewModel
+@model CollectionAddBookmarksViewModel
 
 @{
     ViewData["Title"] = "Add bookmarks to collection";
 }
 
-<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<div class="page-header mb-4">
+    <partial name="_PageHeading" model="@(new MyBookmarks.ViewModels.Shared.PageHeadingViewModel
+    {
+        Title = ViewData["Title"]?.ToString() ?? string.Empty,
+        Description = "Choose saved links to include in this collection.",
+        Icon = "add"
+    })" />
+</div>
 
 <p class="text-muted text-break">@Model.CollectionName</p>
 

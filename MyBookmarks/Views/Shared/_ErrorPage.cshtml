@@ -1,0 +1,28 @@
+@model ErrorViewModel
+
+<div class="error-page mx-auto py-4 py-md-5">
+    <article class="card app-form text-center">
+        <div class="card-body">
+            <span class="page-heading-icon @(Model.StatusCode >= 500 ? "page-heading-icon-danger" : "") mb-3 mx-auto" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v6M12 17h.01" />
+                </svg>
+            </span>
+            <p class="error-page-code mb-2">@Model.StatusCode</p>
+            <h1 class="h3 mb-3">@Model.Title</h1>
+            <p class="text-muted mb-4">@Model.Message</p>
+
+            <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-primary">
+                Back to home
+            </a>
+
+            @if (Model.ShowRequestId)
+            {
+                <p class="small text-muted text-break mt-4 mb-0">
+                    Request ID: <code>@Model.RequestId</code>
+                </p>
+            }
+        </div>
+    </article>
+</div>
