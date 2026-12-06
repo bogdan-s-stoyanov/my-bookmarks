@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MyBookmarks.Data.Helpers;
 using MyBookmarks.Data.Models;
 using MyBookmarks.Data.Repositories.Contracts;
 using System;
@@ -41,10 +42,25 @@ namespace MyBookmarks.Data.Repositories
         }
 
         /// <inheritdoc />
-        public async Task AddAsync(Collection collection)
+        public async Task<bool> AddAsync(Collection collection)
         {
             dbContext.Collections.Add(collection);
-            await dbContext.SaveChangesAsync();
+
+            try
+            {
+                await dbContext.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateException ex) when (SqlServerExceptionHelper.IsUniqueConstraintViolation(ex))
+            {
+                if (!await ExistsByNameAsync(collection.UserId, collection.Name))
+                {
+                    throw;
+                }
+
+                dbContext.Entry(collection).State = EntityState.Detached;
+                return false;
+            }
         }
 
         /// <inheritdoc />
@@ -69,10 +85,25 @@ namespace MyBookmarks.Data.Repositories
         }
 
         /// <inheritdoc />
-        public async Task UpdateAsync(Collection collection)
+        public async Task<bool> UpdateAsync(Collection collection)
         {
             dbContext.Collections.Update(collection);
-            await dbContext.SaveChangesAsync();
+
+            try
+            {
+                await dbContext.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateException ex) when (SqlServerExceptionHelper.IsUniqueConstraintViolation(ex))
+            {
+                if (!await ExistsByNameExceptIdAsync(collection.UserId, collection.Name, collection.Id))
+                {
+                    throw;
+                }
+
+                dbContext.Entry(collection).State = EntityState.Detached;
+                return false;
+            }
         }
 
         /// <inheritdoc />
@@ -94,7 +125,24 @@ namespace MyBookmarks.Data.Repositories
         public async Task AddBookmarkAsync(BookmarkCollection bookmarkCollection)
         {
             dbContext.BookmarkCollections.Add(bookmarkCollection);
-            await dbContext.SaveChangesAsync();
+
+            try
+            {
+                await dbContext.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex) when (SqlServerExceptionHelper.IsUniqueConstraintViolation(ex))
+            {
+                bool alreadyIncluded = await ContainsBookmarkAsync(
+                    bookmarkCollection.CollectionId, bookmarkCollection.BookmarkId);
+
+                if (!alreadyIncluded)
+                {
+                    throw;
+                }
+
+                // Another request already added this exact link; the requested result is satisfied.
+                dbContext.Entry(bookmarkCollection).State = EntityState.Detached;
+            }
         }
 
         /// <inheritdoc />

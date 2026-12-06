@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using MyBookmarks.Common.Enums;
+using MyBookmarks.Data.Helpers;
 using MyBookmarks.Data.Models;
 using MyBookmarks.Data.Repositories.Contracts;
 using System;
@@ -112,10 +113,25 @@ namespace MyBookmarks.Data.Repositories
         }
 
         /// <inheritdoc />
-        public async Task AddAsync(Bookmark bookmark)
+        public async Task<bool> AddAsync(Bookmark bookmark)
         {
             dbContext.Bookmarks.Add(bookmark);
-            await dbContext.SaveChangesAsync();
+
+            try
+            {
+                await dbContext.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateException ex) when (SqlServerExceptionHelper.IsUniqueConstraintViolation(ex))
+            {
+                if (!await ExistsByTitleAsync(bookmark.UserId, bookmark.Title))
+                {
+                    throw;
+                }
+
+                dbContext.Entry(bookmark).State = EntityState.Detached;
+                return false;
+            }
         }
 
         /// <inheritdoc />
@@ -148,10 +164,24 @@ namespace MyBookmarks.Data.Repositories
         }
 
         /// <inheritdoc />
-        public async Task UpdateAsync(Bookmark bookmark)
+        public async Task<bool> UpdateAsync(Bookmark bookmark)
         {
-            dbContext.Bookmarks.Update(bookmark);
-            await dbContext.SaveChangesAsync();
+            // GetByIdAsync loads a tracked bookmark, so only changed properties need saving.
+            try
+            {
+                await dbContext.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateException ex) when (SqlServerExceptionHelper.IsUniqueConstraintViolation(ex))
+            {
+                if (!await ExistsByTitleExceptIdAsync(bookmark.UserId, bookmark.Title, bookmark.Id))
+                {
+                    throw;
+                }
+
+                dbContext.Entry(bookmark).State = EntityState.Detached;
+                return false;
+            }
         }
 
         /// <inheritdoc />

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MyBookmarks.Data.Helpers;
 using MyBookmarks.Data.Models;
 using MyBookmarks.Data.Repositories.Contracts;
 using System;
@@ -40,10 +41,26 @@ namespace MyBookmarks.Data.Repositories
         }
 
         /// <inheritdoc />
-        public async Task AddAsync(Category category)
+        public async Task<bool> AddAsync(Category category)
         {
             dbContext.Categories.Add(category);
-            await dbContext.SaveChangesAsync();
+
+            try
+            {
+                await dbContext.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateException ex) when (SqlServerExceptionHelper.IsUniqueConstraintViolation(ex))
+            {
+                // Confirm a duplicate category name instead of treating every unique-key failure as one.
+                if (!await ExistsByNameAsync(category.UserId, category.Name))
+                {
+                    throw;
+                }
+
+                dbContext.Entry(category).State = EntityState.Detached;
+                return false;
+            }
         }
 
         /// <inheritdoc />
@@ -61,10 +78,25 @@ namespace MyBookmarks.Data.Repositories
         }
 
         /// <inheritdoc />
-        public async Task UpdateAsync(Category category)
+        public async Task<bool> UpdateAsync(Category category)
         {
             dbContext.Categories.Update(category);
-            await dbContext.SaveChangesAsync();
+
+            try
+            {
+                await dbContext.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateException ex) when (SqlServerExceptionHelper.IsUniqueConstraintViolation(ex))
+            {
+                if (!await ExistsByNameExceptId(category.UserId, category.Name, category.Id))
+                {
+                    throw;
+                }
+
+                dbContext.Entry(category).State = EntityState.Detached;
+                return false;
+            }
         }
 
         /// <inheritdoc />
@@ -80,5 +112,6 @@ namespace MyBookmarks.Data.Repositories
             return await dbContext.Categories
                 .CountAsync(c => c.UserId == userId);
         }
+
     }
 }
