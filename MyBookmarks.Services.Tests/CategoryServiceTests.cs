@@ -2,6 +2,7 @@ using Moq;
 using MyBookmarks.Data.Models;
 using MyBookmarks.Data.Repositories.Contracts;
 using MyBookmarks.Services.DTOs.Category;
+using MyBookmarks.Services.Results;
 using NUnit.Framework;
 
 namespace MyBookmarks.Services.Tests
@@ -84,6 +85,86 @@ namespace MyBookmarks.Services.Tests
             // Assert
             Assert.That(result, Is.False);
             categoryRepository.Verify(repository => repository.AddAsync(It.IsAny<Category>()), Times.Once);
+        }
+
+        [Test]
+        public async Task CategoryEditAsync_WhenCategoryIsNotFound_ReturnsNotFoundWithoutSaving()
+        {
+            // Arrange
+            const string userId = "user-1";
+            CategoryEditDto dto = new() { Id = 10, Name = "Development" };
+
+            categoryRepository
+                .Setup(repository => repository.GetById(userId, dto.Id))
+                .ReturnsAsync((Category?)null);
+
+            // Act
+            CategoryEditResult result = await categoryService.CategoryEditAsync(userId, dto);
+
+            // Assert
+            Assert.That(result, Is.EqualTo(CategoryEditResult.NotFound));
+            categoryRepository.Verify(repository => repository.UpdateAsync(It.IsAny<Category>()), Times.Never);
+        }
+
+        [Test]
+        public async Task CategoryEditAsync_WhenTrimmedNameAlreadyExists_ReturnsDuplicateNameWithoutChangingCategory()
+        {
+            // Arrange
+            const string userId = "user-1";
+            Category category = new() { Id = 10, UserId = userId, Name = "Learning" };
+            CategoryEditDto dto = new() { Id = category.Id, Name = "  Development  " };
+
+            categoryRepository
+                .Setup(repository => repository.GetById(userId, dto.Id))
+                .ReturnsAsync(category);
+
+            categoryRepository
+                .Setup(repository => repository.ExistsByNameExceptId(userId, "Development", dto.Id))
+                .ReturnsAsync(true);
+
+            // Act
+            CategoryEditResult result = await categoryService.CategoryEditAsync(userId, dto);
+
+            // Assert
+            Assert.That(result, Is.EqualTo(CategoryEditResult.DuplicateName));
+            Assert.That(category.Name, Is.EqualTo("Learning"));
+            categoryRepository.Verify(repository => repository.UpdateAsync(It.IsAny<Category>()), Times.Never);
+        }
+
+        [TestCase(true, CategoryEditResult.Success)]
+        [TestCase(false, CategoryEditResult.DuplicateName)]
+        public async Task CategoryEditAsync_WhenNameIsAvailable_ReturnsExpectedResult(
+            bool updated, CategoryEditResult expectedResult)
+        {
+            // Arrange
+            const string userId = "user-1";
+            Category category = new() { Id = 10, UserId = userId, Name = "Learning" };
+            CategoryEditDto dto = new() { Id = category.Id, Name = "  Development  " };
+
+            categoryRepository
+                .Setup(repository => repository.GetById(userId, dto.Id))
+                .ReturnsAsync(category);
+
+            categoryRepository
+                .Setup(repository => repository.ExistsByNameExceptId(userId, "Development", dto.Id))
+                .ReturnsAsync(false);
+
+            categoryRepository
+                .Setup(repository => repository.UpdateAsync(It.IsAny<Category>()))
+                .ReturnsAsync(updated);
+
+            // Act
+            CategoryEditResult result = await categoryService.CategoryEditAsync(userId, dto);
+
+            // Assert
+            Assert.That(result, Is.EqualTo(expectedResult));
+            categoryRepository.Verify(repository => repository.ExistsByNameExceptId(
+                userId, "Development", dto.Id), Times.Once);
+            categoryRepository.Verify(repository => repository.UpdateAsync(
+                It.Is<Category>(savedCategory =>
+                    savedCategory.Id == dto.Id &&
+                    savedCategory.UserId == userId &&
+                    savedCategory.Name == "Development")), Times.Once);
         }
     }
 }
