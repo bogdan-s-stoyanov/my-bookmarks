@@ -166,5 +166,46 @@ namespace MyBookmarks.Services.Tests
                     savedCategory.UserId == userId &&
                     savedCategory.Name == "Development")), Times.Once);
         }
+        [Test]
+        public async Task TryDeleteAsync_WhenCategoryIsFound_DeletesCategoryAndReturnsTrue()
+        {
+            // Arrange
+            const string userId = "user-1";
+            Category category = new() { Id = 10, UserId = userId, Name = "Development" };
+
+            categoryRepository
+                .Setup(repository => repository.GetById(userId, category.Id))
+                .ReturnsAsync(category);
+
+            categoryRepository
+                .Setup(repository => repository.DeleteAsync(category))
+                .Returns(Task.CompletedTask);
+
+            // Act
+            bool result = await categoryService.TryDeleteAsync(userId, category.Id);
+
+            // Assert
+            Assert.That(result, Is.True);
+            categoryRepository.Verify(repository => repository.DeleteAsync(category), Times.Once);
+        }
+
+        [Test]
+        public async Task TryDeleteAsync_WhenCategoryIsNotFound_ReturnsFalseWithoutDeleting()
+        {
+            // Arrange
+            const string userId = "user-1";
+            const int categoryId = 10;
+
+            categoryRepository
+                .Setup(repository => repository.GetById(userId, categoryId))
+                .ReturnsAsync((Category?)null);
+
+            // Act
+            bool result = await categoryService.TryDeleteAsync(userId, categoryId);
+
+            // Assert
+            Assert.That(result, Is.False);
+            categoryRepository.Verify(repository => repository.DeleteAsync(It.IsAny<Category>()), Times.Never);
+        }
     }
 }
