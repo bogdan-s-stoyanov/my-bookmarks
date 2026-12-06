@@ -1,7 +1,9 @@
 using Moq;
+using MyBookmarks.Common.Constants;
 using MyBookmarks.Data.Models;
 using MyBookmarks.Data.Repositories.Contracts;
 using MyBookmarks.Services.DTOs.Category;
+using MyBookmarks.Services.DTOs.Pagination;
 using MyBookmarks.Services.Results;
 using NUnit.Framework;
 
@@ -166,6 +168,7 @@ namespace MyBookmarks.Services.Tests
                     savedCategory.UserId == userId &&
                     savedCategory.Name == "Development")), Times.Once);
         }
+
         [Test]
         public async Task TryDeleteAsync_WhenCategoryIsFound_DeletesCategoryAndReturnsTrue()
         {
@@ -206,6 +209,101 @@ namespace MyBookmarks.Services.Tests
             // Assert
             Assert.That(result, Is.False);
             categoryRepository.Verify(repository => repository.DeleteAsync(It.IsAny<Category>()), Times.Never);
+        }
+        [Test]
+        public async Task GetUserCategoriesAsync_WhenPageIsValid_ReturnsRequestedPageAndCategoryData()
+        {
+            // Arrange
+            const string userId = "user-1";
+            const int pageNumber = 2;
+            int pageSize = PageConstants.CategoriesPageSize;
+            int totalCount = pageSize + 2;
+            List<Category> categories = new()
+            {
+                new Category { Id = 21, UserId = userId, Name = "Development" },
+                new Category { Id = 22, UserId = userId, Name = "Learning" }
+            };
+
+            categoryRepository
+                .Setup(repository => repository.CountCategoriesForUserAsync(userId))
+                .ReturnsAsync(totalCount);
+
+            categoryRepository
+                .Setup(repository => repository.GetCategoriesByUserIdAsync(userId, pageSize, pageSize))
+                .ReturnsAsync(categories);
+
+            // Act
+            PagedResultDto<CategoryListItemDto> result =
+                await categoryService.GetUserCategoriesAsync(userId, pageNumber);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.PageNumber, Is.EqualTo(pageNumber));
+                Assert.That(result.PageSize, Is.EqualTo(pageSize));
+                Assert.That(result.TotalCount, Is.EqualTo(totalCount));
+                Assert.That(result.Items.Select(category => (category.Id, category.Name)),
+                    Is.EqualTo(new[] { (21, "Development"), (22, "Learning") }));
+            });
+        }
+
+        [TestCase(0, 1)]
+        [TestCase(-1, 1)]
+        [TestCase(int.MaxValue, 3)]
+        public async Task GetUserCategoriesAsync_WhenPageIsOutOfRange_UsesNearestValidPage(
+            int requestedPage, int expectedPage)
+        {
+            // Arrange
+            const string userId = "user-1";
+            int pageSize = PageConstants.CategoriesPageSize;
+            int totalCount = pageSize * 2 + 1;
+            int expectedSkip = (expectedPage - 1) * pageSize;
+
+            categoryRepository
+                .Setup(repository => repository.CountCategoriesForUserAsync(userId))
+                .ReturnsAsync(totalCount);
+
+            categoryRepository
+                .Setup(repository => repository.GetCategoriesByUserIdAsync(userId, pageSize, expectedSkip))
+                .ReturnsAsync(new List<Category>());
+
+            // Act
+            PagedResultDto<CategoryListItemDto> result =
+                await categoryService.GetUserCategoriesAsync(userId, requestedPage);
+
+            // Assert
+            Assert.That(result.PageNumber, Is.EqualTo(expectedPage));
+            categoryRepository.Verify(repository => repository.GetCategoriesByUserIdAsync(
+                userId, pageSize, expectedSkip), Times.Once);
+        }
+
+        [Test]
+        public async Task GetUserCategoriesAsync_WhenUserHasNoCategories_ReturnsEmptyFirstPage()
+        {
+            // Arrange
+            const string userId = "user-1";
+            int pageSize = PageConstants.CategoriesPageSize;
+
+            categoryRepository
+                .Setup(repository => repository.CountCategoriesForUserAsync(userId))
+                .ReturnsAsync(0);
+
+            categoryRepository
+                .Setup(repository => repository.GetCategoriesByUserIdAsync(userId, pageSize, 0))
+                .ReturnsAsync(new List<Category>());
+
+            // Act
+            PagedResultDto<CategoryListItemDto> result =
+                await categoryService.GetUserCategoriesAsync(userId, pageNumber: 5);
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.PageNumber, Is.EqualTo(1));
+                Assert.That(result.PageSize, Is.EqualTo(pageSize));
+                Assert.That(result.TotalCount, Is.Zero);
+                Assert.That(result.Items, Is.Empty);
+            });
         }
     }
 }
